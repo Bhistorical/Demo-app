@@ -25,6 +25,10 @@ jobs:
             fi
           done
 
+              unzip -o "$f"
+            fi
+          done
+
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
