@@ -1,10 +1,10 @@
-name: Build Android APK (LifeOS)
+name: test 1
 
 on:
   push:
     branches: [ "main", "master" ]
     paths:
-      - 'lifeos-bundle.zip'
+      - '*.zip'
       - 'www/**'
       - 'package.json'
       - 'android-native-templates/**'
@@ -19,9 +19,11 @@ jobs:
 
       - name: Unpack Source Bundle
         run: |
-          if [ -f "lifeos-bundle.zip" ]; then
-            unzip -o lifeos-bundle.zip
-          fi
+          for f in *.zip; do
+            if [ -f "$f" ]; then
+              unzip -o "$f"
+            fi
+          done
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -42,9 +44,11 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject Native Kotlin & Lock-Screen Templates
+      - name: Inject Edge-to-Edge Styles, Manifest & Native Services
         run: |
           cp -f android-native-templates/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/values
+          cp -f android-native-templates/app/src/main/res/values/styles.xml android/app/src/main/res/values/styles.xml
           mkdir -p android/app/src/main/java/com/personal/superapp
           rm -f android/app/src/main/java/com/personal/superapp/MainActivity.java
           cp -f android-native-templates/app/src/main/java/com/personal/superapp/*.kt android/app/src/main/java/com/personal/superapp/
@@ -59,6 +63,6 @@ jobs:
       - name: Upload Compiled Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LifeOS-Super-App-Debug-APK
+          name: Personal-Super-App-v3-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
+          
